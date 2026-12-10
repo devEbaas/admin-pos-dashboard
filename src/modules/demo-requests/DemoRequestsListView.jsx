@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Badge } from "../../components/Badge";
+import { ContactLink } from "../../components/ContactLink";
 
 const EDITION_LABEL = {
   offline: "Absolute POS Offline",
@@ -93,7 +94,7 @@ export default function DemoRequestsListView() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="border-b border-border-soft">
-                  {["Nombre", "Negocio", "Edición", "Solicitada", "Estado", ""].map((h) => (
+                  {["Nombre", "Negocio", "Contacto", "Edición", "Solicitada", "Estado", ""].map((h) => (
                     <th
                       key={h}
                       className="px-5 py-3 text-[11.5px] font-semibold tracking-wider text-left uppercase text-text-muted whitespace-nowrap"
@@ -111,6 +112,9 @@ export default function DemoRequestsListView() {
                     </td>
                     <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
                       {r.businessName || "—"}
+                    </td>
+                    <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
+                      <ContactLink contact={r.contact} />
                     </td>
                     <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
                       {EDITION_LABEL[r.edition] || r.edition}
