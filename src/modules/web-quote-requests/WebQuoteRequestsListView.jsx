@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Badge } from "../../components/Badge";
+import { ContactLink } from "../../components/ContactLink";
 
 function relativeTime(dateString) {
   if (!dateString) return "nunca";
@@ -124,7 +125,7 @@ export default function WebQuoteRequestsListView() {
                       {r.name}
                     </td>
                     <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
-                      {r.contact}
+                      <ContactLink contact={r.contact} />
                     </td>
                     <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
                       {r.quoteCode}
@@ -221,7 +222,9 @@ export default function WebQuoteRequestsListView() {
               <div className="text-[11.5px] font-semibold tracking-wider uppercase text-text-muted mb-1">
                 Contacto
               </div>
-              <div className="text-[13.5px] text-text-primary">{selected.contact}</div>
+              <div className="text-[13.5px] text-text-primary">
+                <ContactLink contact={selected.contact} />
+              </div>
             </div>
 
             <div className="mb-5">
