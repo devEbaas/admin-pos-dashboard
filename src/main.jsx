@@ -14,6 +14,8 @@ import OfflineLicenseRequestsListView from "./modules/offline-license-requests/O
 import GenerateLicenseKeyView from "./modules/license-requests/GenerateLicenseKeyView";
 import DemoRequestsListView from "./modules/demo-requests/DemoRequestsListView";
 import WebQuoteRequestsListView from "./modules/web-quote-requests/WebQuoteRequestsListView";
+import ComandaBusinessesListView from "./modules/comanda/ComandaBusinessesListView";
+import ComandaBusinessDetailView from "./modules/comanda/ComandaBusinessDetailView";
 import AdminsView from "./modules/admins/AdminsView";
 import MetricsView from "./modules/metrics/MetricsView";
 import SettingsView from "./modules/settings/SettingsView";
@@ -39,6 +41,8 @@ createRoot(document.getElementById("root")).render(
             <Route path="/generate-license" element={<GenerateLicenseKeyView />} />
             <Route path="/demo-requests" element={<DemoRequestsListView />} />
             <Route path="/web-quote-requests" element={<WebQuoteRequestsListView />} />
+            <Route path="/comanda/businesses" element={<ComandaBusinessesListView />} />
+            <Route path="/comanda/businesses/:id" element={<ComandaBusinessDetailView />} />
             <Route path="/admins" element={<AdminsView />} />
             <Route path="/metrics" element={<MetricsView />} />
             <Route path="/settings" element={<SettingsView />} />

@@ -4,21 +4,40 @@ import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import logoIcon from "../assets/logo-icon.png";
 
-const NAV_ITEMS = [
-  { to: "/businesses", label: "Clientes" },
-  { to: "/license-requests", label: "Solicitudes de licencia" },
-  { to: "/offline-license-requests", label: "Licencias offline" },
-  { to: "/generate-license", label: "Generar licencia manual" },
-  { to: "/demo-requests", label: "Solicitudes de demo" },
-  { to: "/web-quote-requests", label: "Cotizaciones web" },
-  { to: "/metrics", label: "Métricas" },
-  { to: "/settings", label: "Configuración" },
-  { to: "/admins", label: "Administradores" },
+// Agrupado por app (mockup "Absolute Admin multi-app"): cada app con su color
+// de acento. El hub multi-app completo (selector, /apps/:app/…) es la fase 2.
+const NAV_GROUPS = [
+  {
+    app: { letter: "P", name: "Absolute POS", chip: "bg-accent-soft text-accent-text" },
+    active: "bg-accent-soft text-accent-text",
+    items: [
+      { to: "/businesses", label: "Clientes" },
+      { to: "/license-requests", label: "Solicitudes de licencia" },
+      { to: "/offline-license-requests", label: "Licencias offline" },
+      { to: "/generate-license", label: "Generar licencia manual" },
+      { to: "/demo-requests", label: "Solicitudes de demo" },
+      { to: "/web-quote-requests", label: "Cotizaciones web" },
+      { to: "/metrics", label: "Métricas" },
+    ],
+  },
+  {
+    app: { letter: "C", name: "Absolute Comanda", chip: "bg-comanda-soft text-comanda-text" },
+    active: "bg-comanda-soft text-comanda-text",
+    items: [{ to: "/comanda/businesses", label: "Negocios y cajas" }],
+  },
+  {
+    title: "Plataforma",
+    active: "bg-accent-soft text-accent-text",
+    items: [
+      { to: "/settings", label: "Configuración" },
+      { to: "/admins", label: "Administradores" },
+    ],
+  },
 ];
 
-const navLinkClass = ({ isActive }) =>
-  `text-left px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-    isActive ? "bg-accent-soft text-accent-text" : "text-text-secondary hover:bg-surface"
+const navLinkClass = (activeClass) => ({ isActive }) =>
+  `text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+    isActive ? activeClass : "text-text-secondary hover:bg-surface"
   }`;
 
 export function Layout() {
@@ -53,7 +72,7 @@ export function Layout() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <div className="text-[14.5px] font-bold text-text-primary">Absolute POS</div>
+        <div className="text-[14.5px] font-bold text-text-primary">Absolute Admin</div>
         <div className="w-9" />
       </header>
 
@@ -76,9 +95,9 @@ export function Layout() {
             <img src={logoIcon} alt="" width={36} height={36} className="flex-shrink-0 w-9 h-9" />
             <div>
               <div className="text-[14.5px] font-bold leading-tight text-text-primary">
-                Absolute POS
+                Absolute Admin
               </div>
-              <div className="text-[11px] text-text-muted">Admin</div>
+              <div className="text-[11px] text-text-muted">Consola de plataforma</div>
             </div>
           </div>
           <button
@@ -92,11 +111,26 @@ export function Layout() {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navLinkClass}>
-              {item.label}
-            </NavLink>
+        <nav className="flex flex-col gap-4 overflow-y-auto" aria-label="Secciones">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.app?.name ?? group.title} className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-2 px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">
+                {group.app && (
+                  <span
+                    aria-hidden="true"
+                    className={`flex items-center justify-center w-[18px] h-[18px] rounded-[5px] text-[10px] font-extrabold ${group.app.chip}`}
+                  >
+                    {group.app.letter}
+                  </span>
+                )}
+                {group.app?.name ?? group.title}
+              </div>
+              {group.items.map((item) => (
+                <NavLink key={item.to} to={item.to} className={navLinkClass(group.active)}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 

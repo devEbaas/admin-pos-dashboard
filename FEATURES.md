@@ -65,3 +65,21 @@ No forma parte del mockup original, se mantiene como cuarta sección porque ya e
 necesaria para operar sin depender de `MASTER_API_KEY` día a día: listar y agregar más
 platform admins (`GET`/`POST /platform-admins`, requiere sesión de platform admin — la
 única vez que se usa la master key es para crear el primero, ver `DEPLOY.md` del backend).
+
+## Absolute Comanda · Negocios y cajas (`/comanda/businesses`)
+
+Acento morado (mockup "Absolute Admin multi-app"). Todo pasa por
+`backend-absolute-pos` (`/admin/comanda/*`, JWT de platform admin), que llama al
+servidor de comandas server-to-server con `COMANDA_ADMIN_API_KEY` — el navegador
+nunca ve esa credencial.
+
+- **Lista**: negocios con su caja activa, versión, conexión ("En línea" si su
+  socket está abierto ahora; si no, última conexión aproximada) y total de cajas.
+  **Nuevo negocio** pide solo el nombre.
+- **Detalle**: tarjeta de la caja activa con **Revocar caja** (la desconecta de
+  inmediato; sus comanderas dejan de funcionar hasta emparejar otra), historial de
+  cajas e historial de códigos (Activo/Usado/Expirado/Anulado).
+- **Generar código**: vigencia de 15 min a 24 h; el código (`XXXX-XXXX`) se
+  muestra una sola vez. Generar uno nuevo anula el anterior; la caja actual se
+  desconecta solo cuando otra caja canjea el código.
+- Una caja por negocio; las comanderas se emparejan con la caja, no desde aquí.
