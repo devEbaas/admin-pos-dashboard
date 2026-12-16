@@ -26,6 +26,12 @@ export default {
         danger: "oklch(0.75 0.17 25)",
         "danger-soft": "oklch(0.68 0.19 25 / 0.16)",
         "neutral-soft": "oklch(0.28 0.018 260)",
+        // Acento de Absolute Comanda (mockup "Absolute Admin multi-app"): cada
+        // app tiene su color para saber siempre en qué app estás.
+        comanda: "#b48cff",
+        "comanda-hover": "#c4a3ff",
+        "comanda-soft": "rgba(180, 140, 255, 0.16)",
+        "comanda-text": "#cdb4ff",
       },
     },
   },
