@@ -19,7 +19,7 @@ export const FALLBACK_APPS = [
     letter: "C",
     accent: "#b48cff",
     platforms: ["Windows", "Android", "Offline"],
-    sections: ["overview", "comanda-businesses", "offline-licenses", "demo-requests"],
+    sections: ["overview", "comanda-businesses", "offline-licenses", "generate-key", "demo-requests"],
   },
   {
     slug: "absolute-agro",

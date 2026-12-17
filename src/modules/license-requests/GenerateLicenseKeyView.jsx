@@ -1,14 +1,17 @@
 import * as React from "react";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useCurrentApp } from "../../apps/AppScope";
+import { DEFAULT_APP } from "../../apps/catalog";
 
-// Genera la clave de licencia manual (hardware_id -> key HMAC) que tanto el
+// Genera la clave de licencia manual (hardware_id -> firma Ed25519 POS2-) que el
 // desktop (absolute-electron-pos) como la app mobile saben verificar
 // localmente sin red. El cálculo vive en el backend
 // (POST /admin/license-requests/generate-key) a propósito — nunca en el
 // navegador, para no exponer el secreto en el bundle JS del dashboard.
 export default function GenerateLicenseKeyView() {
   const { call } = useAuth();
+  const { app } = useCurrentApp();
   const [hardwareId, setHardwareId] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -25,7 +28,9 @@ export default function GenerateLicenseKeyView() {
     try {
       const response = await call("/admin/license-requests/generate-key", {
         method: "POST",
-        body: { hardwareId: trimmed },
+        // Cada app firma con su llave (backend B3). POS no manda `app`, así
+        // funciona igual con backends anteriores.
+        body: app.slug === DEFAULT_APP ? { hardwareId: trimmed } : { hardwareId: trimmed, app: app.slug },
       });
       setResult(response);
     } catch (err) {
@@ -48,8 +53,8 @@ export default function GenerateLicenseKeyView() {
           Generar licencia manual
         </div>
         <div className="mt-1 text-[13.5px] text-text-muted">
-          Para instalaciones offline puro (sin pairing) — pega el hardware ID
-          que muestra la pantalla de licencia del cliente y genera su clave.
+          Para instalaciones de {app.name} offline puro (sin pairing) — pega el
+          hardware ID que muestra la pantalla de licencia del cliente y genera su clave.
         </div>
       </div>
 
