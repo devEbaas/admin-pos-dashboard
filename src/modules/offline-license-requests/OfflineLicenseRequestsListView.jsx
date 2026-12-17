@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Badge } from "../../components/Badge";
 import { useCurrentApp } from "../../apps/AppScope";
+import { useApps } from "../../apps/AppsContext";
 
 const STATUS_BADGE = {
   pending: { variant: "accent", label: "Pendiente" },
@@ -27,6 +28,8 @@ function relativeTime(dateString) {
 export default function OfflineLicenseRequestsListView() {
   const { call } = useAuth();
   const { app } = useCurrentApp();
+  const { apps, refresh: refreshApps } = useApps();
+  const otherApps = apps.filter((a) => a.slug !== app.slug && a.sections.includes("offline-licenses"));
   const [requests, setRequests] = useState(null);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -65,6 +68,24 @@ export default function OfflineLicenseRequestsListView() {
     try {
       await call(`/admin/offline-license-requests/${request.id}/reject`, { method: "POST" });
       await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  // Corrige la app de una solicitud (p. ej. instalaciones de Comanda
+  // anteriores a v1.0.0-15, que llegaron sin `app` y quedaron como de POS).
+  const handleMove = async (request, target) => {
+    if (!target) return;
+    const name = apps.find((a) => a.slug === target)?.name ?? target;
+    if (!window.confirm(`¿Mover la solicitud de "${request.businessName || request.contactName || request.hardwareId}" a ${name}? Conserva su estado y su clave.`)) return;
+    setActingId(request.id);
+    try {
+      await call(`/admin/offline-license-requests/${request.id}/app`, { method: "POST", body: { app: target } });
+      await load();
+      refreshApps();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -160,8 +181,25 @@ export default function OfflineLicenseRequestsListView() {
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-2">
+                        {otherApps.length > 0 && (
+                          <label className="inline-flex">
+                            <span className="sr-only">Mover a otra app</span>
+                            <select
+                              value=""
+                              disabled={actingId === r.id}
+                              onChange={(e) => handleMove(r, e.target.value)}
+                              className="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-surface-2 border border-border-strong text-text-secondary hover:text-text-primary cursor-pointer disabled:opacity-50"
+                            >
+                              <option value="">Mover a…</option>
+                              {otherApps.map((a) => (
+                                <option key={a.slug} value={a.slug}>{a.name}</option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         {r.status === "pending" && (
-                          <div className="flex items-center justify-end gap-2">
+                          <>
                             <button
                               onClick={() => handleReject(r)}
                               disabled={actingId === r.id}
@@ -176,8 +214,9 @@ export default function OfflineLicenseRequestsListView() {
                             >
                               {actingId === r.id ? "Activando..." : "Activar"}
                             </button>
-                          </div>
+                          </>
                         )}
+                        </div>
                       </td>
                     </tr>
                   );
