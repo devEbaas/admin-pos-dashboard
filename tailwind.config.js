@@ -17,21 +17,17 @@ export default {
         "text-primary": "oklch(0.96 0.005 260)",
         "text-secondary": "oklch(0.65 0.02 260)",
         "text-muted": "oklch(0.55 0.02 260)",
-        accent: "oklch(0.72 0.16 250)",
-        "accent-hover": "oklch(0.78 0.16 250)",
-        "accent-soft": "oklch(0.72 0.16 250 / 0.16)",
-        "accent-text": "oklch(0.82 0.14 250)",
+        // Acento de la app actual: variables CSS que el Layout cambia según
+        // la app (src/apps/catalog.js → accentVars). Por defecto, Absolute POS.
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        "accent-hover": "rgb(var(--accent-hover) / <alpha-value>)",
+        "accent-soft": "rgb(var(--accent) / 0.16)",
+        "accent-text": "rgb(var(--accent-text) / <alpha-value>)",
         success: "oklch(0.8 0.15 165)",
         "success-soft": "oklch(0.75 0.15 165 / 0.16)",
         danger: "oklch(0.75 0.17 25)",
         "danger-soft": "oklch(0.68 0.19 25 / 0.16)",
         "neutral-soft": "oklch(0.28 0.018 260)",
-        // Acento de Absolute Comanda (mockup "Absolute Admin multi-app"): cada
-        // app tiene su color para saber siempre en qué app estás.
-        comanda: "#b48cff",
-        "comanda-hover": "#c4a3ff",
-        "comanda-soft": "rgba(180, 140, 255, 0.16)",
-        "comanda-text": "#cdb4ff",
       },
     },
   },

@@ -53,8 +53,8 @@ export default function BusinessDetailView() {
 
   return (
     <div>
-      <Link to="/businesses" className="text-[13px] text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5 mb-4">
-        ← Volver a clientes
+      <Link to=".." relative="path" className="text-[13px] text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5 mb-4">
+        ← Volver a negocios
       </Link>
 
       <div className="flex items-center gap-3 mb-1">

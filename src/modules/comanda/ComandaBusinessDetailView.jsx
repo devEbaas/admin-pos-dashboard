@@ -87,7 +87,7 @@ export default function ComandaBusinessDetailView() {
         <button
           type="button"
           onClick={() => setShowPairing(true)}
-          className="flex-shrink-0 px-[18px] py-2.5 text-[13.5px] font-bold rounded-[9px] bg-comanda text-bg hover:bg-comanda-hover active:scale-[0.97] transition-all"
+          className="flex-shrink-0 px-[18px] py-2.5 text-[13.5px] font-bold rounded-[9px] bg-accent text-bg hover:bg-accent-hover active:scale-[0.97] transition-all"
         >
           {activeCaja ? "Generar código para otra caja" : "Generar código de emparejamiento"}
         </button>
@@ -100,7 +100,7 @@ export default function ComandaBusinessDetailView() {
         {activeCaja ? (
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3.5">
-              <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-comanda-soft text-comanda-text">
+              <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-accent-soft text-accent-text">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="12" rx="2" />
                   <path d="M8 20h8M12 16v4" />
@@ -225,7 +225,8 @@ export default function ComandaBusinessDetailView() {
 function BackLink() {
   return (
     <Link
-      to="/comanda/businesses"
+      to=".."
+      relative="path"
       className="text-[13px] text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5 mb-4"
     >
       ← Volver a negocios

@@ -39,7 +39,7 @@ export function connectionLabel(caja) {
 
 const CODE_STATUS = {
   active: { label: "Activo", variant: "success" },
-  used: { label: "Usado", variant: "comanda" },
+  used: { label: "Usado", variant: "accent" },
   expired: { label: "Expirado", variant: "neutral" },
   invalidated: { label: "Anulado", variant: "danger" },
 };
