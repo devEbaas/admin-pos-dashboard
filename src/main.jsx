@@ -8,6 +8,7 @@ import { AppsProvider } from "./apps/AppsContext";
 import { AppScope, RequireSection } from "./apps/AppScope";
 import { BusinessesSection, LegacyRedirect } from "./apps/routes";
 import AppHome from "./apps/AppHome";
+import HubView from "./apps/HubView";
 import { DEFAULT_APP, appPath } from "./apps/catalog";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Layout } from "./components/Layout";
@@ -39,8 +40,7 @@ createRoot(document.getElementById("root")).render(
               </ProtectedRoute>
             }
           >
-            {/* Fase 2 · F2: aquí va el hub "Todas las apps". */}
-            <Route index element={<Navigate to={POS()} replace />} />
+            <Route index element={<HubView />} />
 
             <Route path="/apps/:app" element={<AppScope />}>
               <Route index element={<AppHome />} />

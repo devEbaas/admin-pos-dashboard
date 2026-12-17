@@ -19,7 +19,7 @@ export const FALLBACK_APPS = [
     letter: "C",
     accent: "#b48cff",
     platforms: ["Windows", "Android", "Offline"],
-    sections: ["overview", "comanda-businesses"],
+    sections: ["overview", "comanda-businesses", "offline-licenses", "demo-requests"],
   },
   {
     slug: "absolute-agro",
@@ -47,6 +47,7 @@ export const SECTIONS = {
 };
 
 export const PLATFORM_NAV = [
+  { to: "/", label: "Todas las apps", end: true },
   { to: "/web-quote-requests", label: "Cotizaciones web" },
   { to: "/admins", label: "Administradores" },
   { to: "/settings", label: "Configuración" },

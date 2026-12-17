@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Badge } from "../../components/Badge";
+import { useCurrentApp } from "../../apps/AppScope";
 
 const STATUS_BADGE = {
   pending: { variant: "accent", label: "Pendiente" },
@@ -25,6 +26,7 @@ function relativeTime(dateString) {
 // "Solicitudes de licencia" que lista el modelo License/Device emparejado.
 export default function OfflineLicenseRequestsListView() {
   const { call } = useAuth();
+  const { app } = useCurrentApp();
   const [requests, setRequests] = useState(null);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -33,12 +35,13 @@ export default function OfflineLicenseRequestsListView() {
 
   const load = useCallback(async () => {
     try {
-      const query = showAll ? "" : "?status=pending";
-      setRequests(await call(`/admin/offline-license-requests${query}`));
+      // Solo las de la app actual (columna `app`, fase 2 · B2).
+      const query = new URLSearchParams({ app: app.slug, ...(showAll ? {} : { status: "pending" }) });
+      setRequests(await call(`/admin/offline-license-requests?${query}`));
     } catch (err) {
       setError(err.message);
     }
-  }, [call, showAll]);
+  }, [call, app.slug, showAll]);
 
   useEffect(() => {
     load();
@@ -87,7 +90,7 @@ export default function OfflineLicenseRequestsListView() {
             Licencias offline
           </div>
           <div className="mt-1 text-[13.5px] text-text-muted">
-            Activaciones pedidas desde instalaciones sin emparejar (fingerprint de hardware)
+            Activaciones pedidas desde instalaciones de {app.name} sin emparejar (fingerprint de hardware)
           </div>
         </div>
         <button
