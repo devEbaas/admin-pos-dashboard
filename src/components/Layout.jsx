@@ -12,16 +12,16 @@ const navLinkClass = ({ isActive }) =>
     isActive ? "bg-accent-soft text-accent-text" : "text-text-secondary hover:bg-surface"
   }`;
 
-// Secciones de la app actual agrupadas como en el diseño (Clientes,
-// Licencias, Comercial, Reportes). "Resumen" llega con el hub (fase 2, F2).
+// Secciones de la app actual agrupadas como en el diseño: Resumen arriba,
+// luego Clientes, Licencias, Comercial y Reportes.
 function sectionGroups(app) {
   const groups = [];
   for (const key of app.sections) {
     const meta = SECTIONS[key];
-    if (!meta || key === "overview") continue;
+    if (!meta) continue;
     let group = groups.find((g) => g.title === meta.group);
     if (!group) groups.push((group = { title: meta.group, items: [] }));
-    group.items.push({ key, ...meta, to: appPath(app.slug, meta.path) });
+    group.items.push({ key, ...meta, to: appPath(app.slug, meta.path), end: key === "overview" });
   }
   return groups;
 }
@@ -106,18 +106,15 @@ export function Layout() {
         <AppSwitcher current={app} />
 
         <nav className="flex flex-col gap-4 overflow-y-auto" aria-label={`Secciones de ${app.name}`}>
-          {groups.length === 0 && (
-            <div className="mx-3 px-3 py-2.5 rounded-[10px] border border-dashed border-border-strong text-[11.5px] leading-snug text-text-muted">
-              Esta app todavía no tiene secciones en la consola.
-            </div>
-          )}
           {groups.map((group) => (
-            <div key={group.title} className="flex flex-col gap-0.5">
-              <div className="px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">
-                {group.title}
-              </div>
+            <div key={group.title ?? "main"} className="flex flex-col gap-0.5">
+              {group.title && (
+                <div className="px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">
+                  {group.title}
+                </div>
+              )}
               {group.items.map((item) => (
-                <NavLink key={item.key} to={item.to} className={navLinkClass}>
+                <NavLink key={item.key} to={item.to} end={item.end} className={navLinkClass}>
                   {item.label}
                 </NavLink>
               ))}
@@ -128,7 +125,7 @@ export function Layout() {
         <nav className="flex flex-col gap-0.5 pt-4 mt-auto border-t border-border-soft" aria-label="Plataforma">
           <div className="px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">Plataforma</div>
           {PLATFORM_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+            <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
               {item.label}
             </NavLink>
           ))}

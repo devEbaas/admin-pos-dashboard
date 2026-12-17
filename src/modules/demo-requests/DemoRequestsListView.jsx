@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { useCurrentApp } from "../../apps/AppScope";
 import { Badge } from "../../components/Badge";
 import { ContactLink } from "../../components/ContactLink";
 
@@ -27,6 +28,7 @@ function relativeTime(dateString) {
 // ya cuelgan de un Device emparejado.
 export default function DemoRequestsListView() {
   const { call } = useAuth();
+  const { app } = useCurrentApp();
   const [requests, setRequests] = useState(null);
   const [error, setError] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -34,12 +36,13 @@ export default function DemoRequestsListView() {
 
   const load = useCallback(async () => {
     try {
-      const query = showAll ? "" : "?contacted=false";
-      setRequests(await call(`/admin/demo-requests${query}`));
+      // Solo las de la app actual (columna `app`, fase 2 · B2).
+      const query = new URLSearchParams({ app: app.slug, ...(showAll ? {} : { contacted: "false" }) });
+      setRequests(await call(`/admin/demo-requests?${query}`));
     } catch (err) {
       setError(err.message);
     }
-  }, [call, showAll]);
+  }, [call, app.slug, showAll]);
 
   useEffect(() => {
     load();
@@ -117,7 +120,7 @@ export default function DemoRequestsListView() {
                       <ContactLink contact={r.contact} />
                     </td>
                     <td className="px-5 py-3.5 text-[13.5px] text-text-primary whitespace-nowrap">
-                      {EDITION_LABEL[r.edition] || r.edition}
+                      {r.app && r.app !== "absolute-pos" ? app.name : EDITION_LABEL[r.edition] || r.edition}
                     </td>
                     <td className="px-5 py-3.5 text-xs text-text-muted whitespace-nowrap">
                       {relativeTime(r.createdAt)}

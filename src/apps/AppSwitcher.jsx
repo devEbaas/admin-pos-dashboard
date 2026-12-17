@@ -90,6 +90,13 @@ export function AppSwitcher({ current }) {
           aria-label="Cambiar de app"
           className="absolute inset-x-0 z-20 p-1.5 mt-2 border rounded-xl top-full bg-surface border-border-strong shadow-[0_24px_48px_rgba(0,0,0,0.45)] animate-[scaleIn_0.15s_ease]"
         >
+          <Link role="menuitem" to="/" className="flex items-center gap-2.5 p-2 rounded-[9px] hover:bg-surface-2">
+            <span aria-hidden="true" className="flex items-center justify-center w-7 h-7 rounded-lg bg-neutral-soft text-text-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
+            </span>
+            <span className="flex-1 text-[13px] font-semibold text-text-secondary">Todas las apps</span>
+          </Link>
+          <div className="h-px my-1 bg-border-soft" />
           {apps.map((app) => (
             <Link
               key={app.slug}
