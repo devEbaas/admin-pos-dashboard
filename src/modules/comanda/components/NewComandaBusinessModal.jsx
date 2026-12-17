@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
 
 const inputClass =
-  "px-2.5 py-2.5 text-[13.5px] rounded-[7px] bg-surface-2 border border-border-strong text-text-primary outline-none focus:border-comanda";
+  "px-2.5 py-2.5 text-[13.5px] rounded-[7px] bg-surface-2 border border-border-strong text-text-primary outline-none focus:border-accent";
 
 export function NewComandaBusinessModal({ onClose, onCreated }) {
   const { call } = useAuth();
@@ -73,7 +73,7 @@ export function NewComandaBusinessModal({ onClose, onCreated }) {
           <button
             type="submit"
             disabled={saving || !name.trim()}
-            className="flex-1 py-2.5 text-[13.5px] font-bold rounded-lg bg-comanda text-bg hover:bg-comanda-hover transition-all disabled:opacity-50"
+            className="flex-1 py-2.5 text-[13.5px] font-bold rounded-lg bg-accent text-bg hover:bg-accent-hover transition-all disabled:opacity-50"
           >
             {saving ? "Creando..." : "Crear negocio"}
           </button>

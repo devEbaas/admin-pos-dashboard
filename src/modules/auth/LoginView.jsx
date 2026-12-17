@@ -13,7 +13,7 @@ export default function LoginView() {
   const [loading, setLoading] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to="/businesses" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -26,7 +26,7 @@ export default function LoginView() {
     setLoading(true);
     try {
       await login(identifier, password);
-      navigate("/businesses");
+      navigate("/");
     } catch (err) {
       setError(err.message);
     } finally {

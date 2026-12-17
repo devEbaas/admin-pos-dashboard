@@ -5,7 +5,6 @@ const VARIANTS = {
   success: "bg-success-soft text-success",
   danger: "bg-danger-soft text-danger",
   neutral: "bg-neutral-soft text-text-secondary",
-  comanda: "bg-comanda-soft text-comanda-text",
 };
 
 export function Badge({ variant = "neutral", children }) {

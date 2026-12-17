@@ -29,7 +29,7 @@ export default function ComandaBusinessesListView() {
 
   const handleCreated = (business) => {
     setShowNewModal(false);
-    navigate(`/comanda/businesses/${business.id}`);
+    navigate(business.id);
   };
 
   const q = query.trim().toLowerCase();
@@ -54,7 +54,7 @@ export default function ComandaBusinessesListView() {
         <button
           type="button"
           onClick={() => setShowNewModal(true)}
-          className="flex-shrink-0 px-[18px] py-2.5 text-[13.5px] font-bold rounded-[9px] bg-comanda text-bg hover:bg-comanda-hover active:scale-[0.97] transition-all"
+          className="flex-shrink-0 px-[18px] py-2.5 text-[13.5px] font-bold rounded-[9px] bg-accent text-bg hover:bg-accent-hover active:scale-[0.97] transition-all"
         >
           + Nuevo negocio
         </button>
@@ -94,7 +94,7 @@ export default function ComandaBusinessesListView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar negocio"
-              className="w-full px-3 py-2.5 text-[13px] rounded-[9px] bg-surface-2 border border-border-strong text-text-primary outline-none focus:border-comanda"
+              className="w-full px-3 py-2.5 text-[13px] rounded-[9px] bg-surface-2 border border-border-strong text-text-primary outline-none focus:border-accent"
             />
           </label>
           <div className="overflow-hidden border rounded-2xl bg-surface border-border">
@@ -113,7 +113,7 @@ export default function ComandaBusinessesListView() {
                   {visible.map((b) => (
                     <tr key={b.id} className="border-b border-border-soft last:border-0 hover:bg-surface-2">
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        <Link to={`/comanda/businesses/${b.id}`} className="text-[13.5px] font-semibold text-text-primary hover:text-comanda-text">
+                        <Link to={b.id} className="text-[13.5px] font-semibold text-text-primary hover:text-accent-text">
                           {b.name}
                         </Link>
                       </td>
@@ -160,7 +160,7 @@ function Stat({ label, value, accent }) {
   return (
     <div className="p-5 border rounded-2xl bg-surface border-border">
       <div className="mb-2 text-xs text-text-muted">{label}</div>
-      <div className={`text-[28px] font-bold ${accent ? "text-comanda-text" : "text-text-primary"}`}>{value}</div>
+      <div className={`text-[28px] font-bold ${accent ? "text-accent-text" : "text-text-primary"}`}>{value}</div>
     </div>
   );
 }

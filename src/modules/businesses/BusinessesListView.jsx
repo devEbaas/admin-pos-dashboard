@@ -32,7 +32,7 @@ export default function BusinessesListView() {
     <div>
       <div className="flex flex-col items-start justify-between gap-3 mb-6 sm:flex-row sm:items-center">
         <div>
-          <div className="text-2xl font-bold tracking-tight text-text-primary">Clientes</div>
+          <div className="text-2xl font-bold tracking-tight text-text-primary">Negocios</div>
           <div className="mt-1 text-[13.5px] text-text-muted">
             Tiendas registradas en Absolute POS
           </div>
@@ -60,7 +60,7 @@ export default function BusinessesListView() {
           {businesses.map((b) => (
             <div
               key={b.id}
-              onClick={() => navigate(`/businesses/${b.id}`)}
+              onClick={() => navigate(b.id)}
               className="p-5 transition-all border cursor-pointer rounded-2xl bg-surface border-border hover:border-accent hover:-translate-y-0.5 animate-[slideUp_0.3s_ease]"
             >
               <div className="flex items-center justify-between mb-2.5">

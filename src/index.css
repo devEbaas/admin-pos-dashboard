@@ -15,6 +15,13 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Acento por defecto (Absolute POS); el Layout lo cambia por app. */
+:root {
+  --accent: 77 156 255;
+  --accent-hover: 115 176 255;
+  --accent-text: 169 206 255;
+}
+
 body {
   margin: 0;
   background: oklch(0.15 0.012 260);
@@ -23,5 +30,5 @@ body {
 * { box-sizing: border-box; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: oklch(0.32 0.02 260); border-radius: 4px; }
-a { color: oklch(0.72 0.16 250); text-decoration: none; }
-a:hover { color: oklch(0.78 0.16 250); }
+a { color: rgb(var(--accent)); text-decoration: none; }
+a:hover { color: rgb(var(--accent-hover)); }

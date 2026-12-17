@@ -1,50 +1,38 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { useCurrentApp } from "../apps/AppScope";
+import { AppSwitcher } from "../apps/AppSwitcher";
+import { PLATFORM_NAV, SECTIONS, accentVars, appPath } from "../apps/catalog";
 import { useAuth } from "../context/AuthContext";
 import logoIcon from "../assets/logo-icon.png";
 
-// Agrupado por app (mockup "Absolute Admin multi-app"): cada app con su color
-// de acento. El hub multi-app completo (selector, /apps/:app/…) es la fase 2.
-const NAV_GROUPS = [
-  {
-    app: { letter: "P", name: "Absolute POS", chip: "bg-accent-soft text-accent-text" },
-    active: "bg-accent-soft text-accent-text",
-    items: [
-      { to: "/businesses", label: "Clientes" },
-      { to: "/license-requests", label: "Solicitudes de licencia" },
-      { to: "/offline-license-requests", label: "Licencias offline" },
-      { to: "/generate-license", label: "Generar licencia manual" },
-      { to: "/demo-requests", label: "Solicitudes de demo" },
-      { to: "/web-quote-requests", label: "Cotizaciones web" },
-      { to: "/metrics", label: "Métricas" },
-    ],
-  },
-  {
-    app: { letter: "C", name: "Absolute Comanda", chip: "bg-comanda-soft text-comanda-text" },
-    active: "bg-comanda-soft text-comanda-text",
-    items: [{ to: "/comanda/businesses", label: "Negocios y cajas" }],
-  },
-  {
-    title: "Plataforma",
-    active: "bg-accent-soft text-accent-text",
-    items: [
-      { to: "/settings", label: "Configuración" },
-      { to: "/admins", label: "Administradores" },
-    ],
-  },
-];
-
-const navLinkClass = (activeClass) => ({ isActive }) =>
-  `text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
-    isActive ? activeClass : "text-text-secondary hover:bg-surface"
+const navLinkClass = ({ isActive }) =>
+  `flex items-center gap-2 text-left px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+    isActive ? "bg-accent-soft text-accent-text" : "text-text-secondary hover:bg-surface"
   }`;
+
+// Secciones de la app actual agrupadas como en el diseño (Clientes,
+// Licencias, Comercial, Reportes). "Resumen" llega con el hub (fase 2, F2).
+function sectionGroups(app) {
+  const groups = [];
+  for (const key of app.sections) {
+    const meta = SECTIONS[key];
+    if (!meta || key === "overview") continue;
+    let group = groups.find((g) => g.title === meta.group);
+    if (!group) groups.push((group = { title: meta.group, items: [] }));
+    group.items.push({ key, ...meta, to: appPath(app.slug, meta.path) });
+  }
+  return groups;
+}
 
 export function Layout() {
   const { admin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { app, inApp } = useCurrentApp();
+  const groups = sectionGroups(app);
 
   // El sidebar es un drawer por debajo de `lg` — ciérralo solo al cambiar de
   // ruta (no en cada render) para no pelear con el propio toggle del botón.
@@ -60,7 +48,11 @@ export function Layout() {
   const initial = (admin?.name || admin?.username || "A").charAt(0).toUpperCase();
 
   return (
-    <div className="flex min-h-screen w-full bg-bg animate-[fadeIn_0.35s_ease]">
+    <div
+      data-app={inApp ? app.slug : undefined}
+      style={inApp ? accentVars(app.slug) : undefined}
+      className="flex min-h-screen w-full bg-bg animate-[fadeIn_0.35s_ease]"
+    >
       {/* Topbar — solo visible por debajo de `lg`, donde el sidebar pasa a ser un drawer */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 border-b h-14 lg:hidden bg-sidebar border-border-soft">
         <button
@@ -85,7 +77,7 @@ export function Layout() {
       )}
 
       <aside
-        className={`flex flex-col flex-shrink-0 w-[230px] gap-6 py-5 px-3.5 bg-sidebar border-r border-border-soft
+        className={`flex flex-col flex-shrink-0 w-[240px] gap-5 py-5 px-3.5 overflow-y-auto bg-sidebar border-r border-border-soft
           fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
           lg:static lg:translate-x-0 lg:z-auto`}
@@ -111,22 +103,21 @@ export function Layout() {
           </button>
         </div>
 
-        <nav className="flex flex-col gap-4 overflow-y-auto" aria-label="Secciones">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.app?.name ?? group.title} className="flex flex-col gap-0.5">
-              <div className="flex items-center gap-2 px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">
-                {group.app && (
-                  <span
-                    aria-hidden="true"
-                    className={`flex items-center justify-center w-[18px] h-[18px] rounded-[5px] text-[10px] font-extrabold ${group.app.chip}`}
-                  >
-                    {group.app.letter}
-                  </span>
-                )}
-                {group.app?.name ?? group.title}
+        <AppSwitcher current={app} />
+
+        <nav className="flex flex-col gap-4 overflow-y-auto" aria-label={`Secciones de ${app.name}`}>
+          {groups.length === 0 && (
+            <div className="mx-3 px-3 py-2.5 rounded-[10px] border border-dashed border-border-strong text-[11.5px] leading-snug text-text-muted">
+              Esta app todavía no tiene secciones en la consola.
+            </div>
+          )}
+          {groups.map((group) => (
+            <div key={group.title} className="flex flex-col gap-0.5">
+              <div className="px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">
+                {group.title}
               </div>
               {group.items.map((item) => (
-                <NavLink key={item.to} to={item.to} className={navLinkClass(group.active)}>
+                <NavLink key={item.key} to={item.to} className={navLinkClass}>
                   {item.label}
                 </NavLink>
               ))}
@@ -134,7 +125,16 @@ export function Layout() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 p-3 mt-auto rounded-[10px] bg-surface">
+        <nav className="flex flex-col gap-0.5 pt-4 mt-auto border-t border-border-soft" aria-label="Plataforma">
+          <div className="px-3 pb-1 text-[10.5px] font-bold tracking-[0.08em] uppercase text-text-muted">Plataforma</div>
+          {PLATFORM_NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2.5 p-3 rounded-[10px] bg-surface">
           <div className="flex items-center justify-center flex-shrink-0 w-[30px] h-[30px] text-xs font-bold rounded-full bg-accent text-bg">
             {initial}
           </div>

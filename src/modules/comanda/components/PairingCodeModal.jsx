@@ -88,7 +88,7 @@ export function PairingCodeModal({ business, onClose, onGenerated }) {
               type="button"
               onClick={copy}
               disabled={remainingMs <= 0}
-              className="mt-3.5 px-4 py-2 text-[12.5px] font-semibold rounded-lg bg-comanda-soft text-comanda-text hover:brightness-125 transition-all disabled:opacity-50"
+              className="mt-3.5 px-4 py-2 text-[12.5px] font-semibold rounded-lg bg-accent-soft text-accent-text hover:brightness-125 transition-all disabled:opacity-50"
             >
               {copied ? "¡Copiado!" : "Copiar código"}
             </button>
@@ -109,7 +109,7 @@ export function PairingCodeModal({ business, onClose, onGenerated }) {
                   onClick={() => setMinutes(opt.value)}
                   className={`flex-1 py-2.5 rounded-[7px] text-[12.5px] font-semibold transition-colors border ${
                     minutes === opt.value
-                      ? "bg-comanda-soft border-comanda text-comanda-text"
+                      ? "bg-accent-soft border-accent text-accent-text"
                       : "bg-surface-2 border-border-strong text-text-secondary"
                   }`}
                 >
@@ -122,7 +122,7 @@ export function PairingCodeModal({ business, onClose, onGenerated }) {
 
         <ul className="flex flex-col gap-1.5 mb-4 text-[12px] text-text-secondary list-disc pl-4">
           {hasActiveCaja && (
-            <li className="text-comanda-text">
+            <li className="text-accent-text">
               Al emparejar una caja con este código, la caja actual ({business.activeCaja.name}) se desconecta.
             </li>
           )}
@@ -143,7 +143,7 @@ export function PairingCodeModal({ business, onClose, onGenerated }) {
             type="button"
             onClick={generate}
             disabled={generating}
-            className="flex-1 py-2.5 text-[13.5px] font-bold rounded-lg bg-comanda text-bg hover:bg-comanda-hover transition-all disabled:opacity-50"
+            className="flex-1 py-2.5 text-[13.5px] font-bold rounded-lg bg-accent text-bg hover:bg-accent-hover transition-all disabled:opacity-50"
           >
             {generating ? "Generando..." : current ? "Generar otro" : "Generar código"}
           </button>
