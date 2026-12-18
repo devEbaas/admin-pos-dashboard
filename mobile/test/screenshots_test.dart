@@ -268,9 +268,61 @@ void main() {
     expect(find.text('Configurar plan de pago'), findsWidgets);
     await _shot(tester, '31-pagos-sin-plan');
 
+    // Flujo real: detalle → tarjeta Pagos → configurar → guardar (con teclado).
+    model.back();
+    model.push(const Place('comandaBusiness', id: 'biz-pizzeria-centro-0001'));
+    model.notifyListeners();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await _loaded(tester);
+    await tester.tap(find.text('Pagos').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await _loaded(tester);
+    await tester.tap(find.text('Configurar plan de pago').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 800);
+    await tester.enterText(find.byType(TextField).first, '300');
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.view.resetViewInsets();
+    // La pantalla de abajo se vuelve a montar con la hoja abierta (como tras el
+    // bloqueo): la nueva instancia también debe enterarse del guardado.
+    model.back();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    model.push(
+      const Place(
+        'billing',
+        id: 'biz-pizzeria-centro-0001',
+        app: 'absolute-comanda',
+        title: 'Pizzería Centro',
+      ),
+    );
+    model.notifyListeners();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.text('Guardar plan'));
+    await tester.tap(find.text('Guardar plan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await _loaded(tester);
+    expect(find.text('Guardar plan'), findsNothing);
+    expect(find.text('Registrar pago'), findsWidgets);
+    await _shot(tester, '32-plan-guardado');
+
+    // Al volver, la tarjeta del detalle ya muestra el plan.
+    model.back();
+    model.notifyListeners();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await _loaded(tester);
+    expect(find.textContaining('Sin plan'), findsNothing);
+    await _shot(tester, '33-detalle-con-plan');
+
     expect(
       Directory('screenshots').listSync().length,
-      greaterThanOrEqualTo(31),
+      greaterThanOrEqualTo(33),
     );
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
@@ -497,6 +549,33 @@ class _Headers extends Fake implements HttpHeaders {
   if (path.startsWith('/admin/billing/accounts/absolute-pos/') &&
       method == 'GET') {
     return (200, _billingAccount);
+  }
+  if (path.startsWith('/admin/billing/accounts/') &&
+      path.endsWith('/plan') &&
+      method == 'PUT') {
+    _planSaved = true;
+    return (
+      200,
+      {
+        ..._billingAccount,
+        'app': 'absolute-comanda',
+        'businessId': 'biz-pizzeria-centro-0001',
+        'payments': [],
+      },
+    );
+  }
+  if (path.startsWith('/admin/billing/accounts/') &&
+      method == 'GET' &&
+      _planSaved) {
+    return (
+      200,
+      {
+        ..._billingAccount,
+        'app': 'absolute-comanda',
+        'businessId': 'biz-pizzeria-centro-0001',
+        'payments': [],
+      },
+    );
   }
   if (path.startsWith('/admin/billing/accounts/') && method == 'GET') {
     return (
@@ -819,6 +898,8 @@ class _Headers extends Fake implements HttpHeaders {
   }
   return (200, {'message': 'ok'});
 }
+
+var _planSaved = false;
 
 const _billingAccount = {
   'app': 'absolute-pos',
