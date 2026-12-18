@@ -35,16 +35,29 @@ class _BillingSummaryCardState extends State<BillingSummaryCard> {
   @override
   void initState() {
     super.initState();
+    billingRevision.addListener(_load);
     _load();
   }
 
+  @override
+  void dispose() {
+    billingRevision.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    if (!mounted) return;
     try {
       final api = AppScope.of(context, listen: false).session.api;
       final data = await api.get(
         '/admin/billing/accounts/${widget.app}/${Uri.encodeComponent(widget.businessId)}',
       );
-      if (mounted) setState(() => _account = asJson(data));
+      if (mounted) {
+        setState(() {
+          _account = asJson(data);
+          _failed = false;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }

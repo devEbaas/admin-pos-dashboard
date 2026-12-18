@@ -38,10 +38,18 @@ class _BillingScreenState extends State<BillingScreen> {
   @override
   void initState() {
     super.initState();
+    billingRevision.addListener(_load);
     _load();
   }
 
+  @override
+  void dispose() {
+    billingRevision.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final api = AppScope.of(context, listen: false).session.api;
@@ -276,6 +284,7 @@ class _BillingScreenState extends State<BillingScreen> {
         body: const {},
       );
       _apply(asJson(result));
+      notifyBillingChanged();
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         showToast(context, 'Pago anulado');
@@ -786,6 +795,7 @@ class _PlanFormState extends State<_PlanForm> {
       );
       navigator.pop();
       widget.onSaved(asJson(result));
+      notifyBillingChanged();
     } catch (err) {
       if (mounted) setState(() => _error = '$err');
     } finally {
@@ -1017,6 +1027,7 @@ class _PaymentFormState extends State<_PaymentForm> {
       );
       navigator.pop();
       widget.onSaved(asJson(result));
+      notifyBillingChanged();
       if (mounted) showToast(context, 'Pago registrado');
     } catch (err) {
       if (mounted) setState(() => _error = '$err');

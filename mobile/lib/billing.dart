@@ -4,7 +4,17 @@
 // solo se replica el calendario para mostrar "Cubre: dic 2026 – feb 2027"
 // antes de guardar. Nada de esto bloquea al negocio.
 
+import 'package:flutter/foundation.dart';
+
 import 'format.dart';
+
+/// Sube cada vez que se guarda un plan o un pago. La pantalla de pagos y la
+/// tarjeta del detalle lo escuchan y recargan del servidor, aunque se hayan
+/// vuelto a montar mientras la hoja estaba abierta (p. ej. tras el bloqueo).
+final billingRevision = ValueNotifier<int>(0);
+
+/// Avisa que cambió algo de cobranza.
+void notifyBillingChanged() => billingRevision.value++;
 
 String billingStatusLabel(Json status) {
   final overdue = (status['overduePeriods'] as num?)?.toInt() ?? 0;
