@@ -115,8 +115,7 @@ class ContactLink {
       return ContactLink(label, ok ? 'mailto:$label' : null);
     }
     if (RegExp(r'^[\d\s+\-.()]+$').hasMatch(label)) {
-      final digits = label.replaceAll(RegExp(r'\D'), '');
-      final whatsapp = _whatsapp(digits, label.startsWith('+'));
+      final whatsapp = whatsappNumber(label);
       if (whatsapp != null) {
         return ContactLink(label, 'https://wa.me/$whatsapp');
       }
@@ -125,10 +124,96 @@ class ContactLink {
   }
 }
 
-String? _whatsapp(String digits, bool hasPlus) {
+/// Número para `wa.me` (solo dígitos). 10 dígitos sin `+` → México (+52).
+String? whatsappNumber(dynamic phone) {
+  final raw = text(phone).trim();
+  final digits = raw.replaceAll(RegExp(r'\D'), '');
   if (digits.length < 10 || digits.length > 15) return null;
-  if (digits.length == 10 && !hasPlus) return '52$digits';
+  if (digits.length == 10 && !raw.startsWith('+')) return '52$digits';
   return digits;
+}
+
+const _monthsShort = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+const _monthsLong = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/// `$1,350.00 MXN` (el API manda los montos como texto: "1350.00").
+String formatMoney(dynamic value, {bool currency = true}) {
+  final n = value is num ? value : num.tryParse(text(value));
+  if (n == null) return '—';
+  final fixed = n.abs().toStringAsFixed(2);
+  final whole = fixed.substring(0, fixed.length - 3);
+  final buffer = StringBuffer();
+  for (var i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 == 0) buffer.write(',');
+    buffer.write(whole[i]);
+  }
+  final sign = n < 0 ? '-' : '';
+  final out = '$sign\$$buffer${fixed.substring(fixed.length - 3)}';
+  return currency ? '$out MXN' : out;
+}
+
+/// Fecha sin hora (`YYYY-MM-DD`). Nunca pasa por zona horaria.
+DateTime? parseYmd(dynamic value) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text(value));
+  if (m == null) return null;
+  return DateTime.utc(
+    int.parse(m.group(1)!),
+    int.parse(m.group(2)!),
+    int.parse(m.group(3)!),
+  );
+}
+
+String toYmd(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+/// `15 ene 2027`.
+String formatDay(dynamic ymd) {
+  final d = parseYmd(ymd);
+  if (d == null) return '—';
+  return '${d.day} ${_monthsShort[d.month - 1]} ${d.year}';
+}
+
+/// `15 de enero de 2027` (mensajes).
+String formatDayLong(dynamic ymd) {
+  final d = parseYmd(ymd);
+  if (d == null) return '—';
+  return '${d.day} de ${_monthsLong[d.month - 1]} de ${d.year}';
+}
+
+/// `ene 2027`.
+String formatMonth(dynamic ymd) {
+  final d = parseYmd(ymd);
+  if (d == null) return '—';
+  return '${_monthsShort[d.month - 1]} ${d.year}';
 }
 
 String shortId(dynamic id) {

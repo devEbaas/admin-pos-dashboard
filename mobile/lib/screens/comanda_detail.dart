@@ -86,6 +86,12 @@ class _ComandaDetailScreenState extends State<ComandaDetailScreen> {
         ),
       ),
       children: [
+        BillingSummaryCard(
+          app: 'absolute-comanda',
+          businessId: text(business['id'], widget.id),
+          businessName: text(business['name']),
+        ),
+        const SizedBox(height: 16),
         PrimaryButton(
           active == null
               ? 'Generar código de emparejamiento'

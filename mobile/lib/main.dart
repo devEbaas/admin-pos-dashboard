@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:flutter/services.dart';
 
@@ -66,6 +67,10 @@ class _AdminAppState extends State<AdminApp> with WidgetsBindingObserver {
             title: 'Absolute Admin',
             debugShowCheckedModeBanner: false,
             theme: buildTheme(),
+            // Español de México: selector de fechas, textos de Material.
+            locale: const Locale('es', 'MX'),
+            supportedLocales: const [Locale('es', 'MX'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Builder(
               builder: (context) => AnimatedSwitcher(
                 duration: Motion.of(context, Motion.enter),

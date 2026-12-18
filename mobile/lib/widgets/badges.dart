@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Estado en pastilla con punto. Tonos: `accent`, `success`, `danger`, `neutral`.
+/// Estado en pastilla con punto. Tonos: `accent`, `success`, `warning`, `danger`, `neutral`.
 class StatusBadge extends StatelessWidget {
   const StatusBadge(
     this.label, {
@@ -23,6 +23,10 @@ class StatusBadge extends StatelessWidget {
         AppColors.success.withValues(alpha: 0.14),
       ),
       'danger' => (AppColors.danger, AppColors.danger.withValues(alpha: 0.14)),
+      'warning' => (
+        AppColors.warning,
+        AppColors.warning.withValues(alpha: 0.14),
+      ),
       'accent' => (accent, accent.withValues(alpha: 0.14)),
       _ => (AppColors.neutral, AppColors.border),
     };

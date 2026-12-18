@@ -39,6 +39,8 @@ class Api {
       final future = switch (method) {
         'POST' => http.post(uri, headers: headers, body: encoded),
         'PATCH' => http.patch(uri, headers: headers, body: encoded),
+        'PUT' => http.put(uri, headers: headers, body: encoded),
+        'DELETE' => http.delete(uri, headers: headers, body: encoded),
         _ => http.get(uri, headers: headers),
       };
       response = await future.timeout(const Duration(seconds: 25));

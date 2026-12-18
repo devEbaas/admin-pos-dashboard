@@ -25,6 +25,9 @@ abstract final class AppColors {
 
   static const success = Color(0xFF4FE09A);
   static const danger = Color(0xFFFF9384);
+
+  /// Avisos (pago por vencer). Ámbar, más claro que el acento de Agro.
+  static const warning = Color(0xFFF2B544);
   static const neutral = Color(0xFFA9B4C4);
 
   static const glass = Color(0xCC141A24);

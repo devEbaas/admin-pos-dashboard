@@ -5,6 +5,7 @@ import '../format.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/ui.dart';
+import 'billing.dart';
 import 'business_detail.dart';
 import 'businesses.dart';
 import 'comanda.dart';
@@ -204,6 +205,12 @@ class _StackView extends StatelessWidget {
   Widget _detailFor(Place place) => switch (place.name) {
     'business' => BusinessDetailScreen(id: place.id!),
     'comandaBusiness' => ComandaDetailScreen(id: place.id!),
+    'billing' => BillingScreen(
+      app: place.app ?? 'absolute-pos',
+      businessId: place.id!,
+      businessName: place.title ?? '',
+      suggestedPhone: place.phone,
+    ),
     'metrics' => const MetricsScreen(),
     'quotes' => const QuotesScreen(),
     'admins' => const AdminsScreen(),

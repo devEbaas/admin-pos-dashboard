@@ -210,9 +210,67 @@ void main() {
     await _loaded(tester);
     await _shot(tester, '26-configuracion');
 
+    await _size(tester, 1400);
+    model.openApp('absolute-pos');
+    model.openPlace('businesses');
+    model.push(
+      const Place(
+        'billing',
+        id: 'biz-cafe-la-esquina-0001',
+        app: 'absolute-pos',
+        title: 'Café La Esquina',
+        phone: '9991112233',
+      ),
+    );
+    model.notifyListeners();
+    await tester.pump();
+    await _loaded(tester);
+    expect(find.text('Registrar pago'), findsOneWidget);
+    await _shot(tester, '27-pagos');
+
+    await tester.tap(find.text('Registrar pago'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Guardar pago'), findsOneWidget);
+    await _shot(tester, '28-registrar-pago');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Recordar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Abrir WhatsApp'), findsOneWidget);
+    await _shot(tester, '29-recordatorio');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Editar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Guardar plan'), findsOneWidget);
+    await _shot(tester, '30-plan-pago');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    model.openApp('absolute-comanda');
+    model.openPlace('comanda');
+    model.push(
+      const Place(
+        'billing',
+        id: 'biz-pizzeria-centro-0001',
+        app: 'absolute-comanda',
+        title: 'Pizzería Centro',
+      ),
+    );
+    model.notifyListeners();
+    await tester.pump();
+    await _loaded(tester);
+    expect(find.text('Configurar plan de pago'), findsWidgets);
+    await _shot(tester, '31-pagos-sin-plan');
+
     expect(
       Directory('screenshots').listSync().length,
-      greaterThanOrEqualTo(26),
+      greaterThanOrEqualTo(31),
     );
   }, timeout: const Timeout(Duration(minutes: 2)));
 }
@@ -436,6 +494,23 @@ class _Headers extends Fake implements HttpHeaders {
   String ago(Duration d) => now.subtract(d).toIso8601String();
   String ahead(Duration d) => now.add(d).toIso8601String();
 
+  if (path.startsWith('/admin/billing/accounts/absolute-pos/') &&
+      method == 'GET') {
+    return (200, _billingAccount);
+  }
+  if (path.startsWith('/admin/billing/accounts/') && method == 'GET') {
+    return (
+      200,
+      {
+        'app': 'absolute-comanda',
+        'businessId': 'biz-pizzeria-centro-0001',
+        'plan': null,
+        'status': {'status': 'no_plan', 'today': '2026-12-18'},
+        'suggestedPayment': null,
+        'payments': [],
+      },
+    );
+  }
   if (path == '/admin/businesses' && method == 'GET') {
     return (
       200,
@@ -744,3 +819,63 @@ class _Headers extends Fake implements HttpHeaders {
   }
   return (200, {'message': 'ok'});
 }
+
+const _billingAccount = {
+  'app': 'absolute-pos',
+  'businessId': 'biz-cafe-la-esquina-0001',
+  'plan': {
+    'id': 'plan-1',
+    'businessName': 'Café La Esquina',
+    'amount': '450.00',
+    'currency': 'MXN',
+    'frequency': 'monthly',
+    'dueDay': 15,
+    'startDate': '2026-09-15',
+    'reminderDays': 3,
+    'contactName': 'Laura',
+    'contactPhone': '999 111 2233',
+    'notes': 'Paga por transferencia, pide recibo.',
+    'paused': false,
+  },
+  'status': {
+    'status': 'overdue',
+    'today': '2026-12-18',
+    'nextDueDate': '2026-12-15',
+    'upcomingDueDate': '2027-01-15',
+    'daysUntilDue': -3,
+    'coveredThrough': '2026-11-15',
+    'overduePeriods': 1,
+    'periodsAhead': 0,
+    'amountDue': '450.00',
+  },
+  'suggestedPayment': {
+    'coversFrom': '2026-12-15',
+    'periods': 1,
+    'amount': '450.00',
+  },
+  'payments': [
+    {
+      'id': 'pay-2',
+      'amount': '900.00',
+      'paidAt': '2026-10-14',
+      'coversFrom': '2026-10-15',
+      'periods': 2,
+      'coversUntil': '2026-12-15',
+      'method': 'transfer',
+      'reference': 'SPEI 8812',
+      'recordedBy': 'eduardo',
+      'voidedAt': null,
+    },
+    {
+      'id': 'pay-1',
+      'amount': '450.00',
+      'paidAt': '2026-09-16',
+      'coversFrom': '2026-09-15',
+      'periods': 1,
+      'coversUntil': '2026-10-15',
+      'method': 'cash',
+      'recordedBy': 'eduardo',
+      'voidedAt': null,
+    },
+  ],
+};

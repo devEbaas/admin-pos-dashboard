@@ -57,6 +57,15 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
     }
   }
 
+  /// Teléfono del primer admin: prellena el WhatsApp del plan de pago.
+  String? get _adminPhone {
+    for (final user in _users) {
+      final phone = text(user['phone']);
+      if (user['role'] == 'admin' && phone.isNotEmpty) return phone;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading && _business == null) return const Loading();
@@ -89,6 +98,13 @@ class _BusinessDetailScreenState extends State<BusinessDetailScreen> {
                     size: 12.5,
                     color: AppColors.textMuted,
                   ),
+                ),
+                const SizedBox(height: 14),
+                BillingSummaryCard(
+                  app: 'absolute-pos',
+                  businessId: widget.id,
+                  businessName: text(business['name']),
+                  suggestedPhone: _adminPhone,
                 ),
                 const SizedBox(height: 8),
                 ErrorText(_error),

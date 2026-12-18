@@ -2,6 +2,7 @@
 library;
 
 export 'badges.dart';
+export 'billing_card.dart';
 export 'brand_mark.dart';
 export 'buttons.dart';
 export 'cards.dart';

@@ -8,9 +8,18 @@ import 'session.dart';
 export 'navigation/app_tabs.dart';
 
 class Place {
-  const Place(this.name, {this.id});
+  const Place(this.name, {this.id, this.app, this.title, this.phone});
   final String name;
   final String? id;
+
+  /// Slug de la app dueña del [id] (p. ej. pagos de un negocio de Comanda).
+  final String? app;
+
+  /// Nombre a mostrar mientras carga (p. ej. el del negocio).
+  final String? title;
+
+  /// Teléfono sugerido para prellenar formularios.
+  final String? phone;
 }
 
 class AppModel extends ChangeNotifier {
