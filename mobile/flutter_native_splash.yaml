@@ -1,0 +1,14 @@
+# Splash del sistema: lo que se ve mientras arranca el motor de Flutter.
+# Después entra la intro animada (lib/screens/intro.dart) con la misma marca y fondo.
+# Regenerar: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#0B0F15"
+  image: assets/brand/splash-mark-ios.png
+  android_12:
+    color: "#0B0F15"
+    image: assets/brand/splash-mark.png
+    icon_background_color: "#0B0F15"
+  android: true
+  ios: true
+  web: false
+  fullscreen: false
