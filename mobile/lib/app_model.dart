@@ -283,6 +283,7 @@ class AppModel extends ChangeNotifier {
       'quotes' => 'Cotizaciones web',
       'metrics' => 'Métricas',
       'admins' => 'Administradores',
+      'imageDevices' => 'Terminales de imágenes',
       'settings' => 'Configuración',
       _ => 'Absolute Admin',
     };

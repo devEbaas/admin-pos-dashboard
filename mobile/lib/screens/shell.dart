@@ -12,6 +12,7 @@ import 'comanda.dart';
 import 'comanda_detail.dart';
 import 'home.dart';
 import 'hub.dart';
+import 'image_devices.dart';
 import 'leads.dart';
 import 'licenses_tab.dart';
 import 'login.dart';
@@ -214,6 +215,7 @@ class _StackView extends StatelessWidget {
     'metrics' => const MetricsScreen(),
     'quotes' => const QuotesScreen(),
     'admins' => const AdminsScreen(),
+    'imageDevices' => const ImageDevicesScreen(),
     'settings' => const SettingsScreen(),
     _ => const EmptyText('Pantalla no disponible.'),
   };
