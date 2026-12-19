@@ -68,6 +68,19 @@ class MoreScreen extends StatelessWidget {
             ],
           ),
         ],
+        if (model.appSlug == 'absolute-pos') ...[
+          const SectionLabel('Absolute POS'),
+          ListGroup(
+            children: [
+              ListRow(
+                icon: Icons.photo_camera_outlined,
+                title: 'Terminales de imágenes',
+                chevron: true,
+                onTap: () => model.openPlace('imageDevices'),
+              ),
+            ],
+          ),
+        ],
         const SectionLabel('Plataforma'),
         ListGroup(
           children: [
