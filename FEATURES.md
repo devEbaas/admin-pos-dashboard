@@ -45,6 +45,16 @@ password).
   api key de inmediato — el siguiente intento de sync de esa caja/celular falla con 401.
   No hay "reactivar"; si el negocio necesita ese dispositivo de nuevo, se genera un pairing
   code y se empareja como uno nuevo.
+
+### Pagos
+
+- Cuenta de Mercado Pago con la que cobran las cajas del negocio. La conecta el dueño desde
+  su panel; aquí se **aprueba** tras confirmar con él al titular
+  (`PATCH /admin/businesses/:id/payments`, con el número de la cuenta que se está viendo: si
+  cambió mientras tanto, no se aprueba nada).
+- **Apagar/Encender cobros**: impide cobros nuevos; los que están en la terminal terminan.
+- **Cobros por revisar**: dinero cobrado sin venta, con la venta cancelada o pagado dos veces.
+- La lista de negocios marca los que tienen una cuenta por aprobar.
 - No hay expiración real de licencia todavía (fuera de alcance de este rediseño) — el
   único estado además de Activa es Revocada.
 

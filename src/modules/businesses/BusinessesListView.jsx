@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { Badge } from "../../components/Badge";
 import { NewBusinessModal } from "./components/NewBusinessModal";
 
 export default function BusinessesListView() {
@@ -60,8 +61,12 @@ export default function BusinessesListView() {
           {businesses.map((b) => (
             <div
               key={b.id}
-              onClick={() => navigate(b.id)}
-              className="p-5 transition-all border cursor-pointer rounded-2xl bg-surface border-border hover:border-accent hover:-translate-y-0.5 animate-[slideUp_0.3s_ease]"
+              onClick={() =>
+                navigate(b.id, b.paymentPendingApproval ? { state: { tab: "pagos" } } : undefined)
+              }
+              className={`p-5 transition-all border cursor-pointer rounded-2xl bg-surface ${
+                b.paymentPendingApproval ? "border-warning-border" : "border-border"
+              } hover:border-accent hover:-translate-y-0.5 animate-[slideUp_0.3s_ease]`}
             >
               <div className="flex items-center justify-between mb-2.5">
                 <div className="text-[16px] font-bold text-text-primary">{b.name}</div>
@@ -80,6 +85,11 @@ export default function BusinessesListView() {
                   <div className="text-[11px] text-text-muted">Licencias activas</div>
                 </div>
               </div>
+              {b.paymentPendingApproval && (
+                <div className="mt-3.5">
+                  <Badge variant="warning">Cuenta de cobro por aprobar</Badge>
+                </div>
+              )}
             </div>
           ))}
         </div>
