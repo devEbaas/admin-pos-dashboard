@@ -25,7 +25,21 @@ const REVIEW_REASONS = {
   AMOUNT_MISMATCH: "Se cobró otro monto",
   UNRESOLVED: "Sin respuesta de Mercado Pago",
   ORDER_MISMATCH: "Respondió con otra orden",
+  MANUAL_MISMATCH: "La caja dijo lo contrario que Mercado Pago",
 };
+
+// `outcome` de POST .../charges/:id/review.
+const OUTCOMES = [
+  ["ok", "Todo cuadra"],
+  ["refunded", "Se devolvió el dinero"],
+  ["sale_recorded", "Se registró la venta"],
+  ["loss", "No se recuperó"],
+  ["other", "Otra cosa"],
+];
+
+/** "Ana dijo que sí cobró" si la caja lo resolvió a mano. */
+const manualText = (c) =>
+  c.manualResolution && `${c.manualResolution.by ?? "La caja"} dijo que ${c.manualResolution.paid ? "sí" : "no"} cobró`;
 
 // Todo lo que cobren las cajas del negocio llega a la cuenta que se aprueba
 // aquí. Por eso se aprueba UNA cuenta concreta: si el dueño la cambia mientras
@@ -161,7 +175,7 @@ export function PaymentsTab({ business, payments, loadError, onChanged }) {
       )}
 
       {((account && !account.pendingApproval) || payments.chargesToReview > 0) && (
-        <ChargesToReview businessId={business.id} count={payments.chargesToReview} />
+        <ChargesToReview businessId={business.id} count={payments.chargesToReview} onChanged={onChanged} />
       )}
 
       {confirming && account && (
@@ -272,16 +286,18 @@ function ApproveModal({ business, account, saving, onClose, onConfirm }) {
   );
 }
 
-function ChargesToReview({ businessId, count }) {
+function ChargesToReview({ businessId, count, onChanged }) {
   const { call } = useAuth();
   const [charges, setCharges] = useState(null);
   const [error, setError] = useState("");
+  const [reviewing, setReviewing] = useState(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     call(`/admin/businesses/${businessId}/payments/charges?review=true`)
       .then(setCharges)
       .catch((err) => setError(err.message));
-  }, [call, businessId, count]);
+  }, [call, businessId, count, version]);
 
   return (
     <div className="mt-2 overflow-hidden border rounded-2xl bg-surface border-border">
@@ -297,7 +313,7 @@ function ChargesToReview({ businessId, count }) {
           <table className="w-full text-[13.5px] border-collapse">
             <thead>
               <tr className="border-t border-border-soft">
-                {["Monto", "Fecha", "Caja", "Qué pasó", "Pago en Mercado Pago"].map((h) => (
+                {["Monto", "Fecha", "Caja", "Qué pasó", "Pago en Mercado Pago", ""].map((h) => (
                   <th key={h} className="px-[22px] py-2.5 text-[12.5px] font-semibold text-left text-text-secondary whitespace-nowrap">
                     {h}
                   </th>
@@ -310,14 +326,131 @@ function ChargesToReview({ businessId, count }) {
                   <td className="px-[22px] py-3.5 font-bold whitespace-nowrap">{money(c.amountCents)}</td>
                   <td className="px-[22px] py-3.5 whitespace-nowrap">{dateTime(c.createdAt)}</td>
                   <td className="px-[22px] py-3.5 whitespace-nowrap">{c.registerId}</td>
-                  <td className="px-[22px] py-3.5">{REVIEW_REASONS[c.reviewReason] ?? c.reviewReason}</td>
+                  <td className="px-[22px] py-3.5">
+                    {REVIEW_REASONS[c.reviewReason] ?? c.reviewReason}
+                    {manualText(c) && (
+                      <div className="mt-0.5 text-[12.5px] text-text-secondary">{manualText(c)}</div>
+                    )}
+                  </td>
                   <td className="px-[22px] py-3.5 font-mono text-[12.5px]">{c.providerPaymentId ?? "—"}</td>
+                  <td className="px-[22px] py-3.5 text-right">
+                    <button
+                      onClick={() => setReviewing(c)}
+                      className="px-3 py-2 text-[13px] font-bold rounded-lg text-accent hover:bg-surface-2 transition-colors whitespace-nowrap"
+                    >
+                      Atender
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {reviewing && (
+        <ReviewModal
+          businessId={businessId}
+          charge={reviewing}
+          onClose={() => setReviewing(null)}
+          onReviewed={() => {
+            setReviewing(null);
+            setVersion((v) => v + 1);
+            onChanged();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// Lo saca de "por revisar" con cómo quedó y una nota; queda que fue soporte.
+// No cambia el cobro: su estado solo lo decide Mercado Pago.
+function ReviewModal({ businessId, charge, onClose, onReviewed }) {
+  const { call } = useAuth();
+  const [outcome, setOutcome] = useState(null);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const needsNote = outcome === "other" && !note.trim();
+
+  const submit = async () => {
+    setError("");
+    setSaving(true);
+    try {
+      await call(`/admin/businesses/${businessId}/payments/charges/${charge.id}/review`, {
+        method: "POST",
+        body: { outcome, note: note.trim() || undefined },
+      });
+      onReviewed();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[oklch(0.1_0.01_260_/_0.6)]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-title"
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-col gap-[18px] w-full max-w-[480px] bg-surface border border-border-strong rounded-2xl p-6 sm:p-7 animate-[scaleIn_0.25s_ease]"
+      >
+        <div>
+          <div id="review-title" className="text-lg font-bold text-text-primary">
+            Atender cobro de {money(charge.amountCents)}
+          </div>
+          <div className="mt-1 text-[13.5px] text-text-secondary">
+            {REVIEW_REASONS[charge.reviewReason] ?? charge.reviewReason}. El cobro no cambia: solo sale de la lista y
+            queda que lo atendió soporte.
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          {OUTCOMES.map(([value, label]) => (
+            <label key={value} className="flex items-center gap-3 text-sm cursor-pointer text-text-primary">
+              <input
+                type="radio"
+                name="outcome"
+                checked={outcome === value}
+                onChange={() => setOutcome(value)}
+                className="w-[18px] h-[18px] accent-accent"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-text-primary">
+          Nota {outcome === "other" ? "" : "(opcional)"}
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={500}
+            rows={3}
+            className="px-3 py-2 text-sm font-normal border rounded-lg bg-surface-2 border-border text-text-primary"
+          />
+        </label>
+        {error && <div className="text-[13px] text-danger">{error}</div>}
+        <div className="flex justify-end gap-2.5 mt-1">
+          <button
+            onClick={onClose}
+            className="px-4 py-3 text-sm font-semibold rounded-lg text-text-secondary hover:text-text-primary transition-colors"
+          >
+            Cancelar
+          </button>
+          <button
+            onClick={submit}
+            disabled={!outcome || needsNote || saving}
+            className="px-5 py-3 text-sm font-bold rounded-lg bg-accent text-bg hover:bg-accent-hover transition-all disabled:bg-neutral-soft disabled:text-text-secondary disabled:cursor-not-allowed"
+          >
+            {saving ? "Guardando..." : "Marcar como atendido"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
