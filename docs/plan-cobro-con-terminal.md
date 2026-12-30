@@ -20,9 +20,11 @@ Chrome contra el backend y un Mercado Pago simulado.
 
 ## Pendiente
 
-- [ ] Recorrer la aprobación con una cuenta real de Mercado Pago en modo prueba.
+- [x] Recorrer la aprobación con una cuenta de vendedor de prueba (30 de diciembre, en local).
+      Ojo: Mercado Pago manda `live_mode = true` también en cuentas de prueba, así que el aviso
+      de «cuenta de prueba» no aparece con ellas.
 - [ ] Botón para marcar como atendido un cobro por revisar. Depende de que el backend agregue
-      la ruta.
+      la ruta; entra con el piloto.
 - [ ] Publicar, después del backend.
 
 La app móvil (`mobile/`) queda fuera de esta versión.
