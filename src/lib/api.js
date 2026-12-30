@@ -1,9 +1,11 @@
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, code = null) {
     super(message);
     this.status = status;
+    // Código estable del error de negocio, si el backend lo manda.
+    this.code = code;
   }
 }
 
@@ -29,7 +31,7 @@ export async function apiFetch(path, { method = "GET", body, token } = {}) {
     const message = Array.isArray(data?.message)
       ? data.message.join(", ")
       : data?.message || data?.error || `Error ${res.status}`;
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, data?.code ?? null);
   }
   return data;
 }
